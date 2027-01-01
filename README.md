@@ -4,6 +4,10 @@ Configures CH57x mini macro keypads (USB ID `1189:8890`) on Linux, Windows and m
 
 Each key and knob can send a macro of up to 5 key presses, a media key or a mouse action, on up to 3 layers.
 
+![The app with a list of keys and knobs on the left and a keyboard to pick from on the right](docs/screenshot.png)
+
+Not yet tested on a real keypad. Windows builds but has not been run, and macOS has not been built.
+
 ## Run
 
 ```bash
