@@ -1,0 +1,2 @@
+# Lets the logged-in user configure CH57x mini macro keypads.
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1189", TAG+="uaccess"
