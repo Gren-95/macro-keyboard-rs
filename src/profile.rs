@@ -11,11 +11,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::binding::{Binding, LAYER_COUNT};
 
-/// Size of the keypad as drawn on screen.
+/// How many controls the keypad has.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Layout {
     pub keys: u8,
-    pub columns: u8,
     pub knobs: u8,
 }
 
@@ -29,11 +28,7 @@ pub struct Profile {
 impl Default for Profile {
     fn default() -> Self {
         Self {
-            layout: Layout {
-                keys: 12,
-                columns: 4,
-                knobs: 2,
-            },
+            layout: Layout { keys: 12, knobs: 2 },
             layers: Default::default(),
         }
     }

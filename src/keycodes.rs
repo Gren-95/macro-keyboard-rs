@@ -35,6 +35,14 @@ impl Modifiers {
         self.0 ^= bit;
     }
 
+    /// Name of a single modifier bit.
+    pub fn name(bit: u8) -> &'static str {
+        Self::ALL
+            .iter()
+            .find(|(candidate, _)| *candidate == bit)
+            .map_or("Unknown modifier", |(_, name)| name)
+    }
+
     pub fn names(self) -> Vec<&'static str> {
         Self::ALL
             .iter()
@@ -44,164 +52,124 @@ impl Modifiers {
     }
 }
 
-/// A key on the on-screen keyboard: label, usage code, width in key units.
-pub type KeyCap = (&'static str, u8, f32);
-
-pub const MAIN_ROWS: [&[KeyCap]; 6] = [
-    &[
-        ("Esc", 0x29, 1.0),
-        ("F1", 0x3A, 1.0),
-        ("F2", 0x3B, 1.0),
-        ("F3", 0x3C, 1.0),
-        ("F4", 0x3D, 1.0),
-        ("F5", 0x3E, 1.0),
-        ("F6", 0x3F, 1.0),
-        ("F7", 0x40, 1.0),
-        ("F8", 0x41, 1.0),
-        ("F9", 0x42, 1.0),
-        ("F10", 0x43, 1.0),
-        ("F11", 0x44, 1.0),
-        ("F12", 0x45, 1.0),
-    ],
-    &[
-        ("`", 0x35, 1.0),
-        ("1", 0x1E, 1.0),
-        ("2", 0x1F, 1.0),
-        ("3", 0x20, 1.0),
-        ("4", 0x21, 1.0),
-        ("5", 0x22, 1.0),
-        ("6", 0x23, 1.0),
-        ("7", 0x24, 1.0),
-        ("8", 0x25, 1.0),
-        ("9", 0x26, 1.0),
-        ("0", 0x27, 1.0),
-        ("-", 0x2D, 1.0),
-        ("=", 0x2E, 1.0),
-        ("Backspace", 0x2A, 2.0),
-    ],
-    &[
-        ("Tab", 0x2B, 1.5),
-        ("Q", 0x14, 1.0),
-        ("W", 0x1A, 1.0),
-        ("E", 0x08, 1.0),
-        ("R", 0x15, 1.0),
-        ("T", 0x17, 1.0),
-        ("Y", 0x1C, 1.0),
-        ("U", 0x18, 1.0),
-        ("I", 0x0C, 1.0),
-        ("O", 0x12, 1.0),
-        ("P", 0x13, 1.0),
-        ("[", 0x2F, 1.0),
-        ("]", 0x30, 1.0),
-        ("\\", 0x31, 1.5),
-    ],
-    &[
-        ("Caps", 0x39, 1.75),
-        ("A", 0x04, 1.0),
-        ("S", 0x16, 1.0),
-        ("D", 0x07, 1.0),
-        ("F", 0x09, 1.0),
-        ("G", 0x0A, 1.0),
-        ("H", 0x0B, 1.0),
-        ("J", 0x0D, 1.0),
-        ("K", 0x0E, 1.0),
-        ("L", 0x0F, 1.0),
-        (";", 0x33, 1.0),
-        ("'", 0x34, 1.0),
-        ("Enter", 0x28, 2.25),
-    ],
-    &[
-        ("Z", 0x1D, 1.0),
-        ("X", 0x1B, 1.0),
-        ("C", 0x06, 1.0),
-        ("V", 0x19, 1.0),
-        ("B", 0x05, 1.0),
-        ("N", 0x11, 1.0),
-        ("M", 0x10, 1.0),
-        (",", 0x36, 1.0),
-        (".", 0x37, 1.0),
-        ("/", 0x38, 1.0),
-        ("Space", 0x2C, 3.0),
-        ("Menu", 0x65, 1.5),
-    ],
-    &[
-        ("PrtSc", 0x46, 1.25),
-        ("ScrLk", 0x47, 1.25),
-        ("Pause", 0x48, 1.25),
-        ("Ins", 0x49, 1.0),
-        ("Del", 0x4C, 1.0),
-        ("Home", 0x4A, 1.25),
-        ("End", 0x4D, 1.0),
-        ("PgUp", 0x4B, 1.25),
-        ("PgDn", 0x4E, 1.25),
-        ("Left", 0x50, 1.0),
-        ("Down", 0x51, 1.25),
-        ("Up", 0x52, 1.0),
-        ("Right", 0x4F, 1.25),
-    ],
-];
-
-pub const NUMPAD_ROWS: [&[KeyCap]; 2] = [
-    &[
-        ("NumLk", 0x53, 1.5),
-        ("Num 1", 0x59, 1.5),
-        ("Num 2", 0x5A, 1.5),
-        ("Num 3", 0x5B, 1.5),
-        ("Num 4", 0x5C, 1.5),
-        ("Num 5", 0x5D, 1.5),
-        ("Num 6", 0x5E, 1.5),
-        ("Num 7", 0x5F, 1.5),
-    ],
-    &[
-        ("Num 8", 0x60, 1.5),
-        ("Num 9", 0x61, 1.5),
-        ("Num 0", 0x62, 1.5),
-        ("Num .", 0x63, 1.5),
-        ("Num /", 0x54, 1.5),
-        ("Num *", 0x55, 1.5),
-        ("Num -", 0x56, 1.5),
-        ("Num +", 0x57, 1.5),
-    ],
+const KEY_NAMES: [(u8, &str); 95] = [
+    (0x29, "Esc"),
+    (0x3A, "F1"),
+    (0x3B, "F2"),
+    (0x3C, "F3"),
+    (0x3D, "F4"),
+    (0x3E, "F5"),
+    (0x3F, "F6"),
+    (0x40, "F7"),
+    (0x41, "F8"),
+    (0x42, "F9"),
+    (0x43, "F10"),
+    (0x44, "F11"),
+    (0x45, "F12"),
+    (0x35, "`"),
+    (0x1E, "1"),
+    (0x1F, "2"),
+    (0x20, "3"),
+    (0x21, "4"),
+    (0x22, "5"),
+    (0x23, "6"),
+    (0x24, "7"),
+    (0x25, "8"),
+    (0x26, "9"),
+    (0x27, "0"),
+    (0x2D, "-"),
+    (0x2E, "="),
+    (0x2A, "Backspace"),
+    (0x2B, "Tab"),
+    (0x14, "Q"),
+    (0x1A, "W"),
+    (0x08, "E"),
+    (0x15, "R"),
+    (0x17, "T"),
+    (0x1C, "Y"),
+    (0x18, "U"),
+    (0x0C, "I"),
+    (0x12, "O"),
+    (0x13, "P"),
+    (0x2F, "["),
+    (0x30, "]"),
+    (0x31, "\\"),
+    (0x39, "Caps"),
+    (0x04, "A"),
+    (0x16, "S"),
+    (0x07, "D"),
+    (0x09, "F"),
+    (0x0A, "G"),
+    (0x0B, "H"),
+    (0x0D, "J"),
+    (0x0E, "K"),
+    (0x0F, "L"),
+    (0x33, ";"),
+    (0x34, "'"),
+    (0x28, "Enter"),
+    (0x1D, "Z"),
+    (0x1B, "X"),
+    (0x06, "C"),
+    (0x19, "V"),
+    (0x05, "B"),
+    (0x11, "N"),
+    (0x10, "M"),
+    (0x36, ","),
+    (0x37, "."),
+    (0x38, "/"),
+    (0x2C, "Space"),
+    (0x65, "Menu"),
+    (0x46, "PrtSc"),
+    (0x47, "ScrLk"),
+    (0x48, "Pause"),
+    (0x49, "Ins"),
+    (0x4C, "Del"),
+    (0x4A, "Home"),
+    (0x4D, "End"),
+    (0x4B, "PgUp"),
+    (0x4E, "PgDn"),
+    (0x50, "Left"),
+    (0x51, "Down"),
+    (0x52, "Up"),
+    (0x4F, "Right"),
+    (0x53, "NumLk"),
+    (0x59, "Num 1"),
+    (0x5A, "Num 2"),
+    (0x5B, "Num 3"),
+    (0x5C, "Num 4"),
+    (0x5D, "Num 5"),
+    (0x5E, "Num 6"),
+    (0x5F, "Num 7"),
+    (0x60, "Num 8"),
+    (0x61, "Num 9"),
+    (0x62, "Num 0"),
+    (0x63, "Num ."),
+    (0x54, "Num /"),
+    (0x55, "Num *"),
+    (0x56, "Num -"),
+    (0x57, "Num +"),
 ];
 
 pub fn key_name(code: u8) -> &'static str {
-    MAIN_ROWS
+    KEY_NAMES
         .iter()
-        .chain(NUMPAD_ROWS.iter())
-        .flat_map(|row| row.iter())
-        .find(|(_, candidate, _)| *candidate == code)
-        .map_or("Unknown key", |(label, _, _)| label)
+        .find(|(candidate, _)| *candidate == code)
+        .map_or("Unknown key", |(_, name)| name)
 }
 
 #[cfg(test)]
 mod tests {
-    use std::collections::BTreeSet;
-
     use super::*;
-
-    /// Every code the vendor app's keyboard page can send.
-    fn vendor_codes() -> BTreeSet<u8> {
-        (4..=49)
-            .chain(51..=87)
-            .chain(89..=99)
-            .chain([101])
-            .collect()
-    }
-
-    #[test]
-    fn should_offer_exactly_the_vendor_keys_once_each() {
-        let codes: Vec<u8> = MAIN_ROWS
-            .iter()
-            .chain(NUMPAD_ROWS.iter())
-            .flat_map(|row| row.iter().map(|cap| cap.1))
-            .collect();
-        let unique: BTreeSet<u8> = codes.iter().copied().collect();
-        assert_eq!(codes.len(), unique.len());
-        assert_eq!(unique, vendor_codes());
-    }
 
     #[test]
     fn should_name_modifiers_in_display_order() {
         assert_eq!(Modifiers(0x86).names(), ["Shift", "Alt", "Right Win"]);
+    }
+
+    #[test]
+    fn should_name_keys_by_usage_code() {
+        assert_eq!(key_name(0x04), "A");
+        assert_eq!(key_name(0x62), "Num 0");
+        assert_eq!(key_name(0xFF), "Unknown key");
     }
 }

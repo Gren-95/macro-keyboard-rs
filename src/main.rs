@@ -12,7 +12,7 @@ mod ui;
 use eframe::egui;
 
 const WINDOW_SIZE: [f32; 2] = [1080.0, 700.0];
-const MIN_WINDOW_SIZE: [f32; 2] = [860.0, 560.0];
+const MIN_WINDOW_SIZE: [f32; 2] = [480.0, 560.0];
 
 fn main() -> eframe::Result {
     let options = eframe::NativeOptions {
@@ -26,6 +26,7 @@ fn main() -> eframe::Result {
         "Macro Keyboard",
         options,
         Box::new(|cc| {
+            ui::theme::apply(&cc.egui_ctx);
             let ctx = cc.egui_ctx.clone();
             let link = device::spawn(move || ctx.request_repaint());
             Ok(Box::new(app::App::open(link, profile::default_path())))

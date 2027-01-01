@@ -34,3 +34,7 @@ Knob 3 is untested: the vendor app shows it but never programs it.
 ```bash
 cargo test
 ```
+
+## Font
+
+National Park, under the [SIL Open Font License](assets/fonts/OFL.txt).
