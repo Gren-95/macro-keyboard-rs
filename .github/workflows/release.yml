@@ -1,0 +1,138 @@
+name: Release
+
+# Pushing a tag vX.Y.Z that matches the version in Cargo.toml builds the app for
+# Linux, Windows and macOS and publishes it with SHA-256 checksums. The release
+# stays a draft until every build is uploaded, so a failed build never shows up
+# as a half-empty release: delete the draft and the tag, fix, tag again.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  TAG: ${{ github.ref_name }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the tag matches Cargo.toml
+        run: |
+          version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')
+          if [[ "$TAG" != "v$version" ]]; then
+            echo "::error::Tag $TAG does not match version $version in Cargo.toml"
+            exit 1
+          fi
+
+      - name: Create the draft release
+        run: |
+          gh release create "$TAG" --draft --verify-tag --title "macro-keyboard-rs $TAG" --generate-notes \
+            --notes "Builds for Linux, Windows and macOS: see [Install](https://github.com/$GH_REPO#install)."
+
+  build:
+    needs: draft
+    # Ubuntu 24.04 on purpose: the 26.04 image behind ubuntu-latest has no
+    # Ubuntu archive in apt, so libudev-dev cannot be installed there.
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            targets: x86_64-unknown-linux-gnu
+            asset: macro-keyboard-rs-x86_64-linux.tar.gz
+          - runner: ubuntu-24.04-arm
+            targets: aarch64-unknown-linux-gnu
+            asset: macro-keyboard-rs-aarch64-linux.tar.gz
+          - runner: windows-latest
+            targets: x86_64-pc-windows-msvc
+            asset: macro-keyboard-rs-x86_64-windows.zip
+            # No Visual C++ runtime to install first.
+            rustflags: -C target-feature=+crt-static
+          - runner: macos-latest
+            targets: aarch64-apple-darwin x86_64-apple-darwin
+            asset: macro-keyboard-rs-macos.zip
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      TARGETS: ${{ matrix.targets }}
+      ASSET: ${{ matrix.asset }}
+      RUSTFLAGS: ${{ matrix.rustflags }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the udev headers
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libudev-dev
+
+      - name: Build
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          for target in $TARGETS; do
+            rustup target add "$target"
+            cargo build --release --locked --target "$target"
+          done
+
+      - name: Collect the files
+        run: |
+          mkdir dist
+          cp README.md dist/
+          cp assets/fonts/OFL.txt dist/FONT-LICENSE.txt
+          case "$RUNNER_OS" in
+            Linux)
+              cp "target/$TARGETS/release/macro-keyboard-rs" udev/70-macro-keyboard.rules dist/
+              echo "BIN=dist/macro-keyboard-rs" >>"$GITHUB_ENV"
+              ;;
+            Windows)
+              cp "target/$TARGETS/release/macro-keyboard-rs.exe" dist/
+              echo "BIN=dist/macro-keyboard-rs.exe" >>"$GITHUB_ENV"
+              ;;
+            macOS)
+              app="dist/Macro Keyboard.app"
+              mkdir -p "$app/Contents/MacOS"
+              sed "s/@VERSION@/${TAG#v}/" packaging/macos/Info.plist >"$app/Contents/Info.plist"
+              plutil -lint "$app/Contents/Info.plist"
+              lipo -create target/*-apple-darwin/release/macro-keyboard-rs \
+                -output "$app/Contents/MacOS/macro-keyboard-rs"
+              codesign --force --sign - "$app"
+              echo "BIN=$app/Contents/MacOS/macro-keyboard-rs" >>"$GITHUB_ENV"
+              ;;
+          esac
+
+      - name: Check the app starts
+        run: test "$("$BIN" --version)" = "macro-keyboard-rs ${TAG#v}"
+
+      - name: Upload
+        run: |
+          case "$RUNNER_OS" in
+            Linux) tar -czf "$ASSET" -C dist . ;;
+            Windows) (cd dist && 7z a "../$ASSET" .) ;;
+            macOS) ditto -c -k dist "$ASSET" ;;
+          esac
+          gh release upload "$TAG" "$ASSET"
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add the checksums and publish
+        run: |
+          gh release download "$TAG" --pattern 'macro-keyboard-rs-*' --dir assets
+          (cd assets && sha256sum macro-keyboard-rs-* >SHA256SUMS && cat SHA256SUMS)
+          gh release upload "$TAG" assets/SHA256SUMS
+          gh release edit "$TAG" --draft=false --latest
