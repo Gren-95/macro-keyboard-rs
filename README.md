@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/Gren-95/macro-keyboard-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/Gren-95/macro-keyboard-rs/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/Gren-95/macro-keyboard-rs)](https://github.com/Gren-95/macro-keyboard-rs/releases/latest)
+[![License: MIT](https://img.shields.io/github/license/Gren-95/macro-keyboard-rs)](LICENSE)
 ![Linux, Windows, macOS](https://img.shields.io/badge/runs%20on-Linux%20%7C%20Windows%20%7C%20macOS-4c6a73)
 
 Configures CH57x mini macro keypads (USB ID `1189:8890`) on Linux, Windows and macOS. An independent replacement for the vendor's Windows-only `MINI KeyBoard.exe`.
@@ -37,6 +38,6 @@ Knob 3 is untested: the vendor app shows it but never programs it.
 
 Bugs and ideas go in the [issues](https://github.com/Gren-95/macro-keyboard-rs/issues). To build it yourself, see [CONTRIBUTING](.github/CONTRIBUTING.md).
 
-## Font
+## License
 
-National Park, under the [SIL Open Font License](assets/fonts/OFL.txt).
+[MIT](LICENSE). The bundled National Park font is under the [SIL Open Font License](assets/fonts/OFL.txt).

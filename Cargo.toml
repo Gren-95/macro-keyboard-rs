@@ -3,6 +3,7 @@ name = "macro-keyboard-rs"
 version = "0.1.0"
 edition = "2024"
 description = "Cross-platform configuration app for CH57x mini macro keypads"
+license = "MIT"
 readme = "README.md"
 repository = "https://github.com/Gren-95/macro-keyboard-rs"
 publish = false
