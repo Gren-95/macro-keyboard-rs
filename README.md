@@ -6,7 +6,7 @@ Each key and knob can send a macro of up to 5 key presses, a media key or a mous
 
 ![The app with a list of keys and knobs on the left and a keyboard to pick from on the right](docs/screenshot.png)
 
-Not yet tested on a real keypad. Windows builds but has not been run, and macOS has not been built.
+Not yet tested on a real keypad. On Windows and macOS only the automated tests have been run.
 
 ## Install
 
