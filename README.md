@@ -8,20 +8,18 @@ Each key and knob can send a macro of up to 5 key presses, a media key or a mous
 
 Not yet tested on a real keypad. Windows builds but has not been run, and macOS has not been built.
 
-## Run
+## Install
 
-```bash
-cargo run --release
-```
+Download the file for your system from the [latest release](https://github.com/Gren-95/macro-keyboard-rs/releases/latest) and unpack it.
 
-Building on Linux needs the udev headers: `systemd-devel` on Fedora, `libudev-dev` on Debian and Ubuntu.
+- **Linux:** allow access to the keypad once, then replug it:
 
-On Linux, allow access to the keypad once, then replug it:
+  ```bash
+  sudo cp 70-macro-keyboard.rules /etc/udev/rules.d/
+  sudo udevadm control --reload
+  ```
 
-```bash
-sudo cp udev/70-macro-keyboard.rules /etc/udev/rules.d/
-sudo udevadm control --reload
-```
+- **Windows and macOS:** the app is not signed, so the system warns about it the first time. On macOS, allow it under System Settings, Privacy & Security.
 
 ## Use
 
@@ -33,10 +31,20 @@ The app keeps its own copy of your layout, because it cannot read the keypad. **
 
 Knob 3 is untested: the vendor app shows it but never programs it.
 
-## Test
+## Develop
 
 ```bash
+cargo run
 cargo test
+```
+
+Building on Linux needs the udev headers: `systemd-devel` on Fedora, `libudev-dev` on Debian and Ubuntu. The udev rule is in `udev/`.
+
+To release, set the version in `Cargo.toml`, commit, and push a matching tag:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
 ```
 
 ## Font

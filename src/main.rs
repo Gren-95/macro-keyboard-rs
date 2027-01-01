@@ -15,6 +15,11 @@ const WINDOW_SIZE: [f32; 2] = [1080.0, 700.0];
 const MIN_WINDOW_SIZE: [f32; 2] = [480.0, 560.0];
 
 fn main() -> eframe::Result {
+    if std::env::args().nth(1).as_deref() == Some("--version") {
+        println!("{} {}", env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"));
+        return Ok(());
+    }
+
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_app_id("macro-keyboard-rs")
